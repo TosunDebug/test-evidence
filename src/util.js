@@ -51,12 +51,18 @@ export function redactValue(value) {
 export function createOutput(out, repo) {
   const absolute = path.resolve(out);
   if (inside(repo, absolute)) fail('OUTPUT_INSIDE_REPOSITORY', 'Store evidence outside the source repository.');
-  let cursor = path.parse(absolute).root;
+  let cursor = path.parse(absolute).root, existing = cursor;
   for (const part of absolute.slice(cursor.length).split(path.sep).filter(Boolean)) {
     cursor = path.join(cursor, part);
-    try { if (lstatSync(cursor).isSymbolicLink()) fail('SYMLINK_OUTPUT'); }
-    catch (e) { if (e.code !== 'ENOENT') throw e; }
+    try {
+      if (lstatSync(cursor).isSymbolicLink()) fail('SYMLINK_OUTPUT');
+      existing = cursor;
+    } catch (e) { if (e.code !== 'ENOENT') throw e; }
   }
+  // Git can expand Windows short names that lexical paths retain. Resolve the
+  // existing ancestor before projecting missing directories, without creating them.
+  const physicalOutput = path.join(realpathSync.native(existing), path.relative(existing, absolute));
+  if (inside(realpathSync.native(repo), physicalOutput)) fail('OUTPUT_INSIDE_REPOSITORY', 'Store evidence outside the source repository.');
   mkdirSync(path.dirname(absolute), { recursive: true });
   if (realpathSync(path.dirname(absolute)) !== path.dirname(absolute)) fail('SYMLINK_OUTPUT');
   mkdirSync(absolute); // No overwrite or reuse of an existing evidence directory.

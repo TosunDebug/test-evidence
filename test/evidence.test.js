@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFileSync,readFileSync,writeFileSync,mkdirSync,symlinkSync } from 'node:fs';
+import { appendFileSync,readFileSync,writeFileSync,mkdirSync,symlinkSync,existsSync,realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixture } from './helpers.js';
+import { createOutput } from '../src/util.js';
 import { runEvidence,importEvidence,verifyEvidence,inspectEvidence,snapshot,compareEvidence,validateConfig,redact,markdownReport } from '../src/index.js';
 
 const run=(f,more={})=>runEvidence({repo:f.repo,config:f.configPath,command:'unit',out:f.out(),allowRun:true,...more});
@@ -18,6 +19,29 @@ test('running requires explicit permission and a configured command', async t=>{
   const f=fixture(t); await assert.rejects(run(f,{allowRun:false}),{code:'RUN_NOT_AUTHORIZED'}); await assert.rejects(run(f,{command:'missing'}),{code:'COMMAND_NOT_ALLOWED'});
 });
 test('no output evidence may be created inside the repository', async t=>{ const f=fixture(t); await assert.rejects(run(f,{out:path.join(f.repo,'evidence')}),{code:'OUTPUT_INSIDE_REPOSITORY'}); });
+test('native directory aliases are rejected before any output parent is created', t=>{
+  const f=fixture(t), alias=path.join(f.parent,'alternate-repository-name');
+  mkdirSync(alias);
+  const native=realpathSync.native;
+  // Replay native Windows short-name expansion without requiring a volume setting.
+  t.mock.method(realpathSync,'native',(value,...args)=>path.resolve(String(value))===alias ? native(f.repo) : native(value,...args));
+  for(const out of [alias,path.join(alias,'evidence'),path.join(alias,'new','nested','evidence')]) {
+    assert.throws(()=>createOutput(out,f.repo),{code:'OUTPUT_INSIDE_REPOSITORY'});
+  }
+  assert.equal(existsSync(path.join(alias,'evidence')),false);
+  assert.equal(existsSync(path.join(alias,'new')),false);
+});
+test('native repository paths reject output before creating missing ancestors', t=>{
+  const f=fixture(t), repoAlias=process.platform==='win32' ? path.toNamespacedPath(f.repo) : f.repo;
+  const out=path.join(repoAlias,'new','nested','evidence');
+  assert.throws(()=>createOutput(out,f.repo),{code:'OUTPUT_INSIDE_REPOSITORY'});
+  assert.equal(existsSync(path.join(f.repo,'new')),false);
+});
+test('a same-prefix sibling remains a valid external output location', t=>{
+  const f=fixture(t), out=path.join(f.repo+'-evidence','new','evidence');
+  assert.equal(createOutput(out,f.repo),path.resolve(out));
+  assert.equal(existsSync(out),true);
+});
 test('existing evidence directories are preserved', async t=>{ const f=fixture(t); const out=f.out(); mkdirSync(out); writeFileSync(path.join(out,'keep'),'fixture'); await assert.rejects(run(f,{out}),{code:'EEXIST'}); assert.equal(readFileSync(path.join(out,'keep'),'utf8'),'fixture'); });
 test('nonzero exit cannot become successful evidence', async t=>{ const f=fixture(t,{script:"process.stdout.write('TAP version 13\\nok 1 - works\\n1..1\\n'); process.exitCode=7;"}); const r=await run(f); assert.ok(verifyEvidence(r.directory,{repo:f.repo}).issues.includes('COMMAND_NOT_SUCCESSFUL')); });
 test('no tests is rejected even after exit zero', async t=>{ const f=fixture(t,{script:"process.stdout.write('TAP version 13\\n1..0\\n');"}); const r=await run(f); assert.ok(verifyEvidence(r.directory,{repo:f.repo}).issues.includes('NO_TESTS')); });
