@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['22', '24']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+      - run: node src/cli.js run demo --config examples/evidence.config.json --out ../test-evidence-demo --allow-run
+      - run: node src/cli.js verify ../test-evidence-demo
+      - name: Verify demo evidence with the composite Action
+        uses: ./
+        with:
+          evidence: ../test-evidence-demo
+          repository: .
+      - name: Confirm missing evidence path is absent
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        shell: bash
+        run: |
+          test ! -e ../test-evidence-action-missing
+          test ! -L ../test-evidence-action-missing
+      - name: Reject missing evidence with the composite Action
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        id: missing_evidence
+        continue-on-error: true
+        uses: ./
+        with:
+          evidence: ../test-evidence-action-missing
+          repository: .
+      - name: Require missing-evidence Action rejection
+        if: always() && matrix.os == 'ubuntu-latest' && matrix.node == '24'
+        shell: bash
+        env:
+          ACTION_OUTCOME: ${{ steps.missing_evidence.outcome }}
+        run: test "$ACTION_OUTCOME" = failure
+      - run: npm pack --dry-run

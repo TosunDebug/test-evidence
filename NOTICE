@@ -1,0 +1,10 @@
+TestEvidence is original code distributed under the MIT license.
+
+Runtime dependencies are installed separately through npm and retain their
+own license notices:
+- saxes 6.0.0: ISC, https://github.com/lddubeau/saxes
+- tap-parser 18.3.4: BlueOak-1.0.0, https://github.com/tapjs/tapjs
+- ajv 8.20.0: MIT, https://github.com/ajv-validator/ajv
+
+No private application source, test fixtures, credentials or customer data
+are part of this distribution. AI assistance was used in development.

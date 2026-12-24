@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestEvidence manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion","tool","origin","createdAt","runtime","source","command","requirements","execution","report","artifacts","limitations"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tool": { "type": "object", "required": ["name","version"], "properties": { "name": {"const":"@tosundebug/test-evidence"}, "version":{"type":"string"} }, "additionalProperties": false },
+    "origin": { "enum": ["executed","imported"] },
+    "createdAt": { "type":"string" },
+    "runtime": { "type":"object", "required":["node","platform","arch"], "properties": {"node":{"type":"string","minLength":1},"platform":{"type":"string","minLength":1},"arch":{"type":"string","minLength":1}}, "additionalProperties":false },
+    "source": { "type":"object", "required":["before","after","errors","binding"], "properties": {
+      "before":{"$ref":"#/$defs/snapshot"}, "after":{"oneOf":[{"$ref":"#/$defs/snapshot"},{"type":"null"}]},
+      "errors":{"type":"array","items":{"type":"string"}}, "binding":{"enum":["observed_before_and_after_execution","observed_at_import_not_test_execution"]}
+    },"additionalProperties":false},
+    "command": { "oneOf": [{"type":"null"},{"type":"object","required":["id","executable","args","cwd","fingerprint","configurationSha256"],"properties":{
+      "id":{"type":"string","minLength":1},"executable":{"type":"string"},"args":{"type":"array","items":{"type":"string"}},"cwd":{"const":"."},"fingerprint":{"$ref":"#/$defs/digest"},"configurationSha256":{"$ref":"#/$defs/digest"}
+    },"additionalProperties":false}]},
+    "requirements":{"type":"array","items":{"type":"object","required":["id","command","tests"],"properties":{
+      "id":{"type":"string","minLength":1},"command":{"type":"string"},"tests":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},"allowed":{"type":"array","minItems":1,"items":{"enum":["passed","skipped"]}}
+    },"additionalProperties":false}},
+    "execution":{"oneOf":[{"type":"null"},{"type":"object","required":["startedAt","endedAt","durationMs","state","exitCode","signal","cleanup","capturedBytes"],"properties":{
+      "startedAt":{"type":"string"},"endedAt":{"type":"string"},"durationMs":{"type":"integer","minimum":0},"state":{"enum":["completed","timed_out","interrupted","output_limit","spawn_error"]},"exitCode":{"type":["integer","null"]},"signal":{"type":["string","null"]},"cleanup":{"enum":["not_needed","child_close_observed","close_not_observed"]},"capturedBytes":{"type":"integer","minimum":0}
+    },"additionalProperties":false}]},
+    "report":{"type":"object","required":["format","inputSha256"],"properties":{"format":{"enum":["junit","tap"]},"inputSha256":{"$ref":"#/$defs/digest"}},"additionalProperties":false},
+    "artifacts":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"object","required":["path","sha256","bytes"],"properties":{"path":{"enum":["results.json","stdout.txt","stderr.txt"]},"sha256":{"$ref":"#/$defs/digest"},"bytes":{"type":"integer","minimum":0}},"additionalProperties":false}},
+    "limitations":{"type":"array","items":{"type":"string"}}
+  },
+  "allOf":[
+    {"if":{"properties":{"origin":{"const":"imported"}}},"then":{"properties":{"command":{"type":"null"},"execution":{"type":"null"},"source":{"properties":{"binding":{"const":"observed_at_import_not_test_execution"}}}}}},
+    {"if":{"properties":{"origin":{"const":"executed"}}},"then":{"properties":{"command":{"type":"object"},"execution":{"type":"object"},"source":{"properties":{"binding":{"const":"observed_before_and_after_execution"}}}}}}
+  ],
+  "$defs": {
+    "digest":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "commit":{"type":"string","pattern":"^(?:[a-f0-9]{40}|[a-f0-9]{64})$"},
+    "snapshot":{"type":"object","required":["head","base","tree","dirty","fingerprint","fileCount","bytes","changedFiles","scope"],"properties":{
+      "head":{"$ref":"#/$defs/commit"},"base":{"$ref":"#/$defs/commit"},"tree":{"$ref":"#/$defs/commit"},"dirty":{"type":"boolean"},"fingerprint":{"$ref":"#/$defs/digest"},"fileCount":{"type":"integer","minimum":0},"bytes":{"type":"integer","minimum":0},"changedFiles":{"type":"array","items":{"type":"string"}},"scope":{"type":"string"}
+    },"additionalProperties":false}
+  }
+}

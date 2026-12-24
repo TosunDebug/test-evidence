@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "commands": {
+    "demo": {
+      "executable": "node",
+      "args": ["--test", "--test-reporter=tap", "examples/demo.test.js"],
+      "format": "tap",
+      "timeoutMs": 10000
+    }
+  },
+  "requirements": [
+    { "id": "DEMO-1", "command": "demo", "tests": ["tap:an example assertion is observed"] }
+  ]
+}

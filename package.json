@@ -1,0 +1,56 @@
+{
+  "name": "@tosundebug/test-evidence",
+  "version": "0.1.0",
+  "description": "Bind trusted test commands and JUnit/TAP evidence to a Git working tree, with explicit missing and imported results.",
+  "type": "module",
+  "bin": {
+    "test-evidence": "src/cli.js"
+  },
+  "exports": "./src/index.js",
+  "files": [
+    "src",
+    "examples",
+    "docs",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "CHANGELOG.md",
+    "schemas",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js",
+    "prepack": "npm run check"
+  },
+  "dependencies": {
+    "saxes": "6.0.0",
+    "tap-parser": "18.3.4",
+    "ajv": "8.20.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TosunDebug/test-evidence.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TosunDebug/test-evidence/issues"
+  },
+  "homepage": "https://github.com/TosunDebug/test-evidence#readme",
+  "keywords": [
+    "test",
+    "evidence",
+    "junit",
+    "tap",
+    "ci",
+    "git",
+    "qa"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
