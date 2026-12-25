@@ -1,5 +1,23 @@
 # TestEvidence
 
+[![CI](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Catch a passing test result that no longer belongs to the code in front of you. After the [quick start](#quick-start) record, one edit to the source is enough (output shortened):
+
+```text
+# The test passed and was recorded. Then total.js changed from a + b to a - b.
+$ npx --no-install test-evidence verify ../evidence/unit-001
+{
+  "status": "not_accepted",
+  ...
+  "issues": [
+    "STALE_WORKTREE"
+  ],
+  "counts": {
+    "passed": 1,
+  ...
+```
+
 Record a trusted test command, its JUnit or TAP results, and the Git working tree actually observed around execution. Verify the saved artifacts later and make missing, stale, imported, skipped, and failing evidence visible.
 
 **This is an evidence ledger, not a proof that software is correct.** Its hashes detect changes relative to an editable manifest. They are not signatures or protection against someone rewriting the manifest and artifacts together.
@@ -8,9 +26,13 @@ Record a trusted test command, its JUnit or TAP results, and the Git working tre
 
 Requires Node.js 22 or 24 and Git. Use a repository with at least one commit. The first release supports ordinary regular files; source symlinks and submodules need a future explicit binding strategy.
 
+The package is not on the npm registry yet; this installs the tagged release from GitHub. Keep `--no-install` on every `npx` call so a missing local binary cannot resolve an unrelated registry package.
+
 ```sh
-npm install --save-dev @tosundebug/test-evidence
+npm install --save-dev github:TosunDebug/test-evidence#v0.1.0
 ```
+
+Keep `node_modules/` in `.gitignore`.
 
 Create `evidence.config.json` in your repository:
 
@@ -32,9 +54,9 @@ Create `evidence.config.json` in your repository:
 Run the configured command with explicit authorization:
 
 ```sh
-npx test-evidence run unit --config evidence.config.json --out ../evidence/unit-001 --allow-run
-npx test-evidence verify ../evidence/unit-001
-npx test-evidence report ../evidence/unit-001 --format markdown
+npx --no-install test-evidence run unit --config evidence.config.json --out ../evidence/unit-001 --allow-run
+npx --no-install test-evidence verify ../evidence/unit-001
+npx --no-install test-evidence report ../evidence/unit-001 --format markdown
 ```
 
 Use a new output directory for every invocation. Evidence must be outside the source repository so recording evidence does not change the source fingerprint. Existing output directories are never overwritten. This command is intentionally an exact configuration entry, not a free-form shell string. `node` uses the current Node executable; other executables require absolute paths. On Windows, invoke JavaScript tools through `node` and their script path, rather than a `.cmd` or `.bat` wrapper.
@@ -84,8 +106,8 @@ TAP IDs use the parser's full leaf name. JUnit IDs are `junit:` followed by a JS
 ## Import existing reports
 
 ```sh
-npx test-evidence import --input results.xml --format junit --out ../evidence/import-001
-npx test-evidence verify ../evidence/import-001
+npx --no-install test-evidence import --input results.xml --format junit --out ../evidence/import-001
+npx --no-install test-evidence verify ../evidence/import-001
 ```
 
 Imports never run commands. They record the repository observed at import time, normalize the report, and label the origin. A successful import operation is not successful execution verification. The original XML/TAP bytes are hashed in memory; only a redacted normalized result is retained. The original report is not copied into the evidence directory.
@@ -93,7 +115,7 @@ Imports never run commands. They record the repository observed at import time, 
 ## Red and green comparison
 
 ```sh
-npx test-evidence compare ../evidence/red-001 ../evidence/green-001 \
+npx --no-install test-evidence compare ../evidence/red-001 ../evidence/green-001 \
   --test 'tap:preserves an existing record' \
   --reason 'The original assertion rejected the lost record; the fixed source preserves it.'
 ```
