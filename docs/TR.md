@@ -1,14 +1,36 @@
 # TestEvidence — Türkçe rehber
 
+[![CI](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
+
+Başarılı bir test sonucunun artık önünüzdeki koda ait olmadığını yakalayın. [İlk kanıt](#kurulum-ve-ilk-kanıt) kaydından sonra kaynakta tek bir değişiklik yeter (çıktı kısaltıldı):
+
+```text
+# Test geçti ve kaydedildi. Ardından total.js içinde a + b, a - b yapıldı.
+$ npx --no-install test-evidence verify ../evidence/unit-001
+{
+  "status": "not_accepted",
+  ...
+  "issues": [
+    "STALE_WORKTREE"
+  ],
+  "counts": {
+    "passed": 1,
+  ...
+```
+
 TestEvidence, güvenilir bir test komutunun çalışmasını, JUnit/TAP sonucunu ve çalıştırma çevresinde gözlenen Git çalışma ağacını kaydeder. Eski SHA, değişen kaynak, eksik test, atlama ve içe aktarılmış raporları ayrı gösterir. Yazılımın hatasız olduğunu kanıtlamaz; hash kayıtları imza değildir ve aynı kişi manifesti de değiştirirse kötü niyetli sahteciliği önlemez.
 
 ## Kurulum ve ilk kanıt
 
 Node.js 22 veya 24, Git ve en az bir commit içeren depo gerekir.
 
+Paket henüz npm registry'de yok; aşağıdaki komut etiketli sürümü GitHub'dan kurar. Her `npx` çağrısında `--no-install` kullanın; yerel binary yoksa ilgisiz bir registry paketi çalıştırılmaz.
+
 ```sh
-npm install --save-dev @tosundebug/test-evidence
+npm install --save-dev github:TosunDebug/test-evidence#v0.1.0
 ```
+
+`node_modules/` klasörünü `.gitignore` içinde tutun.
 
 Depoya aşağıdaki `evidence.config.json` dosyasını ekleyin:
 
@@ -28,9 +50,9 @@ Depoya aşağıdaki `evidence.config.json` dosyasını ekleyin:
 ```
 
 ```sh
-npx test-evidence run unit --config evidence.config.json --out ../evidence/unit-001 --allow-run
-npx test-evidence verify ../evidence/unit-001
-npx test-evidence report ../evidence/unit-001 --format markdown
+npx --no-install test-evidence run unit --config evidence.config.json --out ../evidence/unit-001 --allow-run
+npx --no-install test-evidence verify ../evidence/unit-001
+npx --no-install test-evidence report ../evidence/unit-001 --format markdown
 ```
 
 Her çalıştırmada yeni çıktı klasörü kullanılır; mevcut klasör ezilmez. Kanıt klasörü kaynak deponun dışında olmalıdır. Komut stdout üzerinden tam TAP veya JUnit üretmelidir. Normal tanıları stderr'e yazdırın. Yalnız çıkış kodu sıfır olması kabul için yeterli değildir.
@@ -61,8 +83,8 @@ Her çalıştırmada yeni çıktı klasörü kullanılır; mevcut klasör ezilme
 TAP kimliği tam yaprak test adıdır. JUnit kimliği `junit:` ve suite adları/classname/testcase adını içeren JSON dizisidir. Farklı suite'ler ayrıdır; yinelenen aynı kimlik belirsiz sayılır. Bir test yoksa `not_run` yazılır. Kod kapsamı veya gereksinim ilişkisi adlardan tahmin edilmez. `verify --config FILE`, başka komutlarda kalmış gereksinimler dahil verilen haritayı değerlendirir; bu seçenek yoksa çalıştırılan komutun kaydedilmiş gereksinimleri kullanılır.
 
 ```sh
-npx test-evidence import --input results.xml --format junit --out ../evidence/import-001
-npx test-evidence compare ../evidence/red-001 ../evidence/green-001 --test 'tap:mevcut kaydı korur' --reason 'Özgün assertion kayıp kaydı reddetti; düzeltilen kaynak kaydı koruyor.'
+npx --no-install test-evidence import --input results.xml --format junit --out ../evidence/import-001
+npx --no-install test-evidence compare ../evidence/red-001 ../evidence/green-001 --test 'tap:mevcut kaydı korur' --reason 'Özgün assertion kayıp kaydı reddetti; düzeltilen kaynak kaydı koruyor.'
 ```
 
 Import komut çalıştırmaz. Ham XML/TAP bellekte özetlenir; yalnız temizlenmiş normalize sonuç saklanır. Import işleminin başarılı bitmesi, test çalıştırmasının doğrulandığı anlamına gelmez.
