@@ -1,11 +1,11 @@
 # TestEvidence
 
-[![CI](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/TosunDebug/test-evidence/blob/main/LICENSE)
 
 Catch a passing test result that no longer belongs to the code in front of you. After the [quick start](#quick-start) record, one edit to the source is enough (output shortened):
 
 ```text
-# The test passed and was recorded. Then total.js changed from a + b to a - b.
+# The test passed and was recorded. Then a tracked file changed.
 $ npx --no-install test-evidence verify ../evidence/unit-001
 {
   "status": "not_accepted",
@@ -26,15 +26,16 @@ Record a trusted test command, its JUnit or TAP results, and the Git working tre
 
 Requires Node.js 22 or 24 and Git. Use a repository with at least one commit. The first release supports ordinary regular files; source symlinks and submodules need a future explicit binding strategy.
 
-The package is not on the npm registry yet; this installs the tagged release from GitHub. Keep `--no-install` on every `npx` call so a missing local binary cannot resolve an unrelated registry package.
+Install the [npm package](https://www.npmjs.com/package/@tosundebug/test-evidence). Keep `--no-install` on every `npx` call so a missing local binary cannot resolve an unrelated registry package.
 
 ```sh
-npm install --save-dev github:TosunDebug/test-evidence#v0.1.0
+npm install --save-dev @tosundebug/test-evidence
+node -e "const fs = require('node:fs'); fs.copyFileSync('node_modules/@tosundebug/test-evidence/examples/demo.test.js', 'test-evidence-demo.mjs', fs.constants.COPYFILE_EXCL)"
 ```
 
 Keep `node_modules/` in `.gitignore`.
 
-Create `evidence.config.json` in your repository:
+Create `evidence.config.json` in your repository. The second command copies the bundled demo test into the repository without overwriting an existing file.
 
 ```json
 {
@@ -42,22 +43,26 @@ Create `evidence.config.json` in your repository:
   "commands": {
     "unit": {
       "executable": "node",
-      "args": ["--test", "--test-reporter=tap", "test/example.test.js"],
+      "args": ["--test", "--test-reporter=tap", "test-evidence-demo.mjs"],
       "format": "tap",
       "timeoutMs": 60000
     }
   },
-  "requirements": []
+  "requirements": [
+    { "id": "DEMO-1", "command": "unit", "tests": ["tap:an example assertion is observed"] }
+  ]
 }
 ```
 
-Run the configured command with explicit authorization:
+Run the configured command with explicit authorization.
 
 ```sh
 npx --no-install test-evidence run unit --config evidence.config.json --out ../evidence/unit-001 --allow-run
 npx --no-install test-evidence verify ../evidence/unit-001
 npx --no-install test-evidence report ../evidence/unit-001 --format markdown
 ```
+
+Verification should show `accepted` with one passing demo assertion. To record results for your project, replace the demo path with your test file and update the requirement to match your test ID in `results.json`.
 
 Use a new output directory for every invocation. Evidence must be outside the source repository so recording evidence does not change the source fingerprint. Existing output directories are never overwritten. This command is intentionally an exact configuration entry, not a free-form shell string. `node` uses the current Node executable; other executables require absolute paths. On Windows, invoke JavaScript tools through `node` and their script path, rather than a `.cmd` or `.bat` wrapper.
 
@@ -151,7 +156,7 @@ CLI operational errors retain an error code and use a fixed explanation instead 
 
 Only run code you trust. `--allow-run`, an exact configured argv, `shell: false`, and a small inherited environment reduce accidental execution mistakes; **they are not an OS sandbox**. The child retains the current user's filesystem and network permissions. Run untrusted repositories in a separate sandbox or account first.
 
-The child inherits only common path, temporary-directory, locale and OS-location variables, plus `CI=true` and `NO_COLOR=1`. Credentials and other arbitrary environment variables are not forwarded. There is no environment override in v0.1.0. Put nonsecret test configuration in tracked fixtures.
+The child inherits only common path, temporary-directory, locale and OS-location variables, plus `CI=true` and `NO_COLOR=1`. Credentials and other arbitrary environment variables are not forwarded. The CLI does not support an environment override. Put nonsecret test configuration in tracked fixtures.
 
 On timeout, output overflow or interruption, the runner requests termination of its process group on POSIX or its task tree on Windows and records whether the direct child's close was observed. A deliberately detached descendant can escape normal process-tree cleanup; the tool does not certify machine-wide cleanup.
 
@@ -185,6 +190,6 @@ The demo must run in a committed Git checkout. The tests create isolated synthet
 
 AI assistance was used to implement and review this project. Independent automated review is not human approval.
 
-[Türkçe kullanım rehberi](docs/TR.md) · [Trust model](docs/TRUST.md) · [Contributing](CONTRIBUTING.md)
+[Türkçe kullanım rehberi](https://github.com/TosunDebug/test-evidence/blob/main/docs/TR.md) · [Trust model](https://github.com/TosunDebug/test-evidence/blob/main/docs/TRUST.md) · [Contributing](https://github.com/TosunDebug/test-evidence/blob/main/CONTRIBUTING.md)
 
-The [GitHub Action wrapper](docs/ACTION.md) verifies existing records with read-only permissions. Pin it to a reviewed full source SHA. Marketplace availability and hosted wrapper validation are separate release checks.
+The [GitHub Action wrapper](https://github.com/TosunDebug/test-evidence/blob/main/docs/ACTION.md) verifies existing records with read-only permissions. Pin it to a reviewed full source SHA. Marketplace availability and hosted wrapper validation are separate release checks.

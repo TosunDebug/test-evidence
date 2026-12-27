@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1
+
+- Install from npm and run the bundled demo in the English and Turkish quickstarts.
+- Link to the source documentation from the npm README.
+- Read the version shown by the CLI and recorded in evidence from the package metadata.
+
+### Türkçe
+
+- İngilizce ve Türkçe başlangıç kılavuzlarından npm ile kurulum yapın ve paketteki demo testini çalıştırın.
+- npm README'sinden kaynak deponun belgelerine ulaşın.
+- CLI ve kanıt dosyasındaki sürüm bilgisi paket üst verisinden okunur.
+
 ## 0.1.0
 
 - Record exact configured trusted commands with bounded output, reduced inherited environment, timeout and interruption status.

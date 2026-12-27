@@ -11,5 +11,9 @@ for(const file of files) {
   if(p.status!==0){process.stderr.write(p.stderr);process.exit(1);}
 }
 const pkg=JSON.parse(readFileSync('package.json','utf8'));
-if(pkg.version!=='0.1.0'||pkg.bin['test-evidence']!=='src/cli.js')throw new Error('Package metadata mismatch');
+const lock=JSON.parse(readFileSync('package-lock.json','utf8'));
+if (typeof pkg.version !== 'string' || pkg.version !== lock.version || pkg.version !== lock.packages[''].version ||
+    pkg.bin['test-evidence'] !== 'src/cli.js') {
+  throw new Error('Package metadata mismatch');
+}
 process.stdout.write(`Syntax and package contract checked: ${files.length} JavaScript files.\n`);
