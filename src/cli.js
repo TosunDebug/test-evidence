@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { runEvidence,importEvidence,verifyEvidence,compareEvidence,markdownReport,loadConfig } from './index.js';
+import { packageVersion } from './package-version.js';
 import { fail,EvidenceError } from './util.js';
 
-const usage = `test-evidence 0.1.0\n\nrun COMMAND --config FILE --out DIR --allow-run [--repo DIR] [--base REF]\nimport --input FILE --format tap|junit --out DIR [--repo DIR] [--base REF]\nverify DIR [--repo DIR] [--head SHA] [--config FILE] [--allow-imported] [--allow-skipped]\nreport DIR [the same verification options] [--format json|markdown]\ncompare RED_DIR GREEN_DIR --test TEST_ID --reason TEXT\n\nEvidence output must be outside the source repository. Commands must be trusted.\n`;
+const usage = `test-evidence ${packageVersion}\n\nrun COMMAND --config FILE --out DIR --allow-run [--repo DIR] [--base REF]\nimport --input FILE --format tap|junit --out DIR [--repo DIR] [--base REF]\nverify DIR [--repo DIR] [--head SHA] [--config FILE] [--allow-imported] [--allow-skipped]\nreport DIR [the same verification options] [--format json|markdown]\ncompare RED_DIR GREEN_DIR --test TEST_ID --reason TEXT\n\nEvidence output must be outside the source repository. Commands must be trusted.\n`;
 function parse(args) {
   const options = {}, positional = [];
   const booleans = new Set(['allow-run','allow-imported','allow-skipped']);
@@ -22,7 +23,7 @@ function shape(options,allowed,positional,count) {
 }
 async function main(argv) {
   if (!argv.length || argv[0] === '--help' || argv[0] === 'help') { process.stdout.write(usage); return 0; }
-  if (argv[0] === '--version') { process.stdout.write('0.1.0\n'); return 0; }
+  if (argv[0] === '--version') { process.stdout.write(`${packageVersion}\n`); return 0; }
   const command = argv[0], { options:o,positional:p } = parse(argv.slice(1));
   const common = { repo:o.repo ?? '.',base:o.base ?? 'HEAD' };
   let result;

@@ -5,7 +5,7 @@
 Başarılı bir test sonucunun artık önünüzdeki koda ait olmadığını yakalayın. [İlk kanıt](#kurulum-ve-ilk-kanıt) kaydından sonra kaynakta tek bir değişiklik yeter (çıktı kısaltıldı):
 
 ```text
-# Test geçti ve kaydedildi. Ardından total.js içinde a + b, a - b yapıldı.
+# Test geçti ve kaydedildi. Ardından takip edilen bir dosya değişti.
 $ npx --no-install test-evidence verify ../evidence/unit-001
 {
   "status": "not_accepted",
@@ -24,15 +24,16 @@ TestEvidence, güvenilir bir test komutunun çalışmasını, JUnit/TAP sonucunu
 
 Node.js 22 veya 24, Git ve en az bir commit içeren depo gerekir.
 
-Paket henüz npm registry'de yok; aşağıdaki komut etiketli sürümü GitHub'dan kurar. Her `npx` çağrısında `--no-install` kullanın; yerel binary yoksa ilgisiz bir registry paketi çalıştırılmaz.
+[npm paketini](https://www.npmjs.com/package/@tosundebug/test-evidence) kurun. Her `npx` çağrısında `--no-install` kullanın. Yerel çalıştırılabilir dosya eksikse ilgisiz bir npm paketi çalıştırılmaz.
 
 ```sh
-npm install --save-dev github:TosunDebug/test-evidence#v0.1.0
+npm install --save-dev @tosundebug/test-evidence
+node -e "const fs = require('node:fs'); fs.copyFileSync('node_modules/@tosundebug/test-evidence/examples/demo.test.js', 'test-evidence-demo.mjs', fs.constants.COPYFILE_EXCL)"
 ```
 
 `node_modules/` klasörünü `.gitignore` içinde tutun.
 
-Depoya aşağıdaki `evidence.config.json` dosyasını ekleyin:
+Depoya aşağıdaki `evidence.config.json` dosyasını ekleyin. İkinci komut, paketteki demo testini depoya kopyalar ve mevcut dosyanın üzerine yazmaz.
 
 ```json
 {
@@ -40,12 +41,14 @@ Depoya aşağıdaki `evidence.config.json` dosyasını ekleyin:
   "commands": {
     "unit": {
       "executable": "node",
-      "args": ["--test", "--test-reporter=tap", "test/example.test.js"],
+      "args": ["--test", "--test-reporter=tap", "test-evidence-demo.mjs"],
       "format": "tap",
       "timeoutMs": 60000
     }
   },
-  "requirements": []
+  "requirements": [
+    { "id": "DEMO-1", "command": "unit", "tests": ["tap:an example assertion is observed"] }
+  ]
 }
 ```
 
@@ -54,6 +57,8 @@ npx --no-install test-evidence run unit --config evidence.config.json --out ../e
 npx --no-install test-evidence verify ../evidence/unit-001
 npx --no-install test-evidence report ../evidence/unit-001 --format markdown
 ```
+
+Doğrulama `accepted` sonucunu ve geçen bir demo testini göstermelidir. Kendi projenizin sonuçlarını kaydetmek için demo yolunu test dosyanızla değiştirin ve gereksinimi `results.json` içindeki test kimliğinize göre güncelleyin.
 
 Her çalıştırmada yeni çıktı klasörü kullanılır; mevcut klasör ezilmez. Kanıt klasörü kaynak deponun dışında olmalıdır. Komut stdout üzerinden tam TAP veya JUnit üretmelidir. Normal tanıları stderr'e yazdırın. Yalnız çıkış kodu sıfır olması kabul için yeterli değildir.
 
@@ -101,7 +106,7 @@ Testcase üzerinde açıkça belirtilmiş durum ile sonuç elemanı çelişirse 
 
 CLI işlem hataları hata kodunu korur; ham dosya sistemi veya alt süreç tanısı yerine sabit açıklama verir. Denetimli kullanım hataları uygulanabilir yönlendirmelerini korur.
 
-Yalnız güvenilir kod çalıştırın. Argüman listesi, izin bayrağı ve azaltılmış ortam **işletim sistemi sandbox'ı değildir**; çocuk süreç kullanıcıyla aynı dosya/ağ yetkisine sahiptir. Güvenilmeyen depoyu önce ayrı sandbox veya hesapta çalıştırın. Çocuğa yalnız PATH, temp, locale, sistem-konumu gibi sınırlı değişkenler ve `CI=true`, `NO_COLOR=1` geçer. Genel ortam değişkenleri ve kimlik bilgileri devralınmaz; v0.1.0 ortam override sunmaz.
+Yalnız güvenilir kod çalıştırın. Argüman listesi, izin bayrağı ve azaltılmış ortam **işletim sistemi sandbox'ı değildir**; çocuk süreç kullanıcıyla aynı dosya/ağ yetkisine sahiptir. Güvenilmeyen depoyu önce ayrı sandbox veya hesapta çalıştırın. Çocuğa yalnız PATH, temp, locale, sistem-konumu gibi sınırlı değişkenler ve `CI=true`, `NO_COLOR=1` geçer. Genel ortam değişkenleri ve kimlik bilgileri devralınmaz. CLI, çocuğa iletilen ortamı özelleştirmeyi desteklemez.
 
 Timeout/iptal/çıktı taşmasında POSIX süreç grubuna veya Windows task ağacına sonlandırma istenir; doğrudan çocuk kapanışının gözlenmesi kaydedilir. Kasıtlı ayrılmış torun süreçlerin tamamı için temizlik garantisi yoktur.
 

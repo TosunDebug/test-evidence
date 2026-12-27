@@ -6,8 +6,8 @@ import { snapshot, repositoryRoot } from './git.js';
 import { execute, redactArgv } from './runner.js';
 import { parseReport, summarize } from './parsers.js';
 import { canonical, createOutput, fail, keys, readJson, record, redact, redactValue, regularFile, sha256, text, writeJson } from './util.js';
+import { packageVersion } from './package-version.js';
 
-const version = '0.1.0';
 const manifestSchema = JSON.parse(readFileSync(new URL('../schemas/evidence-v1.schema.json',import.meta.url),'utf8'));
 const validateManifest = new Ajv2020({ strict:false,allErrors:false }).compile(manifestSchema);
 function runtime() { return { node:process.version, platform:process.platform, arch:process.arch }; }
@@ -46,7 +46,7 @@ export async function runEvidence({ repo='.', config:configPath, command:command
   const report = parseReport(result.stdout,command.format);
   const { stdout,stderr,...execution } = result;
   const manifest = {
-    schemaVersion:1, tool:{ name:'@tosundebug/test-evidence',version }, origin:'executed',
+    schemaVersion:1, tool:{ name:'@tosundebug/test-evidence',version:packageVersion }, origin:'executed',
     createdAt:result.endedAt, runtime:runtime(), source:{ before,after,errors:sourceErrors,binding:'observed_before_and_after_execution' },
     command:{ id:commandId, executable:command.executable === 'node' ? 'node' : path.basename(command.executable), args:redactArgv(command.args), cwd:'.', fingerprint:sha256(canonical(command)), configurationSha256:loaded.sha256 },
     requirements:redactValue(loaded.config.requirements.filter(r => r.command === commandId)),
@@ -62,7 +62,7 @@ export function importEvidence({ repo='.', input:inputPath, format, out, base='H
   const report = parseReport(data.toString('utf8'),format);
   const directory = createOutput(out,root);
   const manifest = {
-    schemaVersion:1,tool:{ name:'@tosundebug/test-evidence',version },origin:'imported',createdAt:new Date().toISOString(),runtime:runtime(),
+    schemaVersion:1,tool:{ name:'@tosundebug/test-evidence',version:packageVersion },origin:'imported',createdAt:new Date().toISOString(),runtime:runtime(),
     source:{ before:source,after:source,errors:[],binding:'observed_at_import_not_test_execution' },command:null,requirements:[],execution:null,
     report:{ format,inputSha256:sha256(data) },artifacts:[],limitations:['The original test was not executed or observed by this tool.','Repository state was observed at import time only; it does not bind the imported report to test execution.','Hashes are editable integrity records, not signatures.','Redaction is heuristic; inspect before sharing.']
   };

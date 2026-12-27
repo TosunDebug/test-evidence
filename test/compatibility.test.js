@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -52,4 +52,15 @@ test('CLI filesystem errors suppress paths while controlled errors stay actionab
   });
   assert.equal(controlled.status, 2);
   assert.match(JSON.parse(controlled.stderr).message, /Explicit --allow-run is required/);
+});
+
+test('CLI version and help report the package version', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const cli = fileURLToPath(new URL('../src/cli.js', import.meta.url));
+  const versionResult = spawnSync(process.execPath, [cli, '--version'], { encoding: 'utf8', timeout: 10000 });
+  const helpResult = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(versionResult.status, 0, versionResult.stderr);
+  assert.equal(versionResult.stdout.trim(), version);
+  assert.equal(helpResult.status, 0, helpResult.stderr);
+  assert.equal(helpResult.stdout.split('\n')[0], `test-evidence ${version}`);
 });
