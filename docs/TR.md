@@ -1,5 +1,7 @@
 # TestEvidence — Türkçe rehber
 
+Markdown raporu, eksik testlerin görülebilmesi için her gereksinim altında ilgili test kimliğini ve gözlenen durumunu gösterir.
+
 [![CI](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
 
 Başarılı bir test sonucunun artık önünüzdeki koda ait olmadığını yakalayın. [İlk kanıt](#kurulum-ve-ilk-kanıt) kaydından sonra kaynakta tek bir değişiklik yeter (çıktı kısaltıldı):

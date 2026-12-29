@@ -71,4 +71,13 @@ test('red-green compares the same real test and command across changed source', 
 test('malformed and permissive configs are rejected', ()=>{ for(const config of [{version:1,commands:{x:{executable:'sh',args:['echo ok'],format:'tap'}}},{version:1,commands:{x:{executable:'node',args:'--test',format:'tap'}}},{version:1,commands:{},unknown:true},{version:1,commands:{x:{executable:'node',args:[],format:'tap',timeoutMs:0}}}]) assert.throws(()=>validateConfig(config)); });
 test('default redaction covers paired values and authorization', ()=>{ const r=redact('password="synthetic pass"\nAuthorization: Bearer fixture-token\nhttps://u:p@example.invalid/x'); assert.ok(!r.includes('synthetic pass'));assert.ok(!r.includes('fixture-token'));assert.ok(!r.includes('u:p@')); });
 test('Markdown keeps untrusted text from becoming table or HTML markup', ()=>{ const r=markdownReport({status:'accepted',origin:'imported',sourceBinding:'x',head:'f'.repeat(40),dirty:false,counts:{passed:1},issues:['<script>|x'],requirements:[{id:'<img>|x',status:'passed'}],limitations:[]}); assert.ok(!r.includes('<script>'));assert.ok(!r.includes('<img>')); });
+test('Markdown shows exact requirement tests and their observed statuses', () => {
+  const report = markdownReport({status:'not_accepted',origin:'executed',sourceBinding:'x',head:'f'.repeat(40),dirty:false,counts:{passed:1,not_run:1},issues:['UNMET_REQUIREMENTS'],requirements:[{id:'REQ-1',status:'incomplete',tests:[{id:'tap:save',status:'passed'},{id:'tap:reload',status:'not_run'}]}],limitations:[]});
+  assert.match(report, /tap:save.*passed/);
+  assert.match(report, /tap:reload.*not_run/);
+});
+test('Markdown requirement test identity cannot create an active link', () => {
+  const report = markdownReport({status:'not_accepted',origin:'executed',sourceBinding:'x',head:'f'.repeat(40),dirty:false,counts:{not_run:1},issues:[],requirements:[{id:'REQ-1',status:'incomplete',tests:[{id:'[name](https://example.invalid)',status:'not_run'}]}],limitations:[]});
+  assert.ok(!report.includes('[name](https://example.invalid)'));
+});
 test('CLI exposes proper failure exit codes', t=>{ const f=fixture(t); const cli=fileURLToPath(new URL('../src/cli.js',import.meta.url)); for(const args of [['unknown'],['run','unit','--config',f.configPath,'--out',f.out()],['verify','--wat']]){ const p=spawnSync(process.execPath,[cli,...args],{cwd:f.repo,encoding:'utf8'});assert.equal(p.status,2);assert.match(p.stderr,/error/); } const help=spawnSync(process.execPath,[cli,'--help'],{encoding:'utf8'});assert.equal(help.status,0);assert.match(help.stdout,/trusted/); });

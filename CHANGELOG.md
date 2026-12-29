@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Show exact test identities and their statuses for each requirement in Markdown reports.
+- Reject malformed JUnit durations and durations that overflow when converted to milliseconds.
+
+### Türkçe
+
+- Markdown raporlarında her gereksinimin tam test kimlikleri ve durumları gösterilir.
+- Hatalı JUnit süreleri ve milisaniyeye çevrilirken taşan süreler reddedilir.
+
 ## 0.1.1
 
 - Install from npm and run the bundled demo in the English and Turkish quickstarts.

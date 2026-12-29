@@ -108,6 +108,8 @@ TAP IDs use the parser's full leaf name. JUnit IDs are `junit:` followed by a JS
 
 `verify --config FILE` evaluates a supplied current requirement map, including requirements for commands that were not run. Saved per-command requirements are used when that option is omitted. Only `passed` and explicitly permitted `skipped` states can satisfy a requirement.
 
+The Markdown report lists each configured test identity and observed status under its requirement so missing tests can be identified without inspecting JSON.
+
 ## Import existing reports
 
 ```sh
