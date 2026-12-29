@@ -43,8 +43,10 @@ export function parseJUnit(xml) {
     } else if (tag.name === 'testcase') {
       const rootCase = parent === 'testsuites' && stack.length === 2;
       if (current || (parent !== 'testsuite' && !rootCase) || typeof tag.attributes.name !== 'string') throw new Error('invalid_testcase');
-      const duration = tag.attributes.time === undefined ? null : Number(tag.attributes.time);
-      if (duration !== null && (!Number.isFinite(duration) || duration < 0)) throw new Error('invalid_duration');
+      const rawDuration = tag.attributes.time;
+      const duration = rawDuration === undefined ? null : Number(rawDuration);
+      if (duration !== null && (!/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(rawDuration.trim()) ||
+          !Number.isFinite(duration * 1000))) throw new Error('invalid_duration');
       const state = tag.attributes.status;
       const status = state === 'notrun' || state === 'disabled' ? 'not_run' : state === undefined || state === 'run' ? 'passed' : 'unknown';
       const suite = suites.map(s => s.name);

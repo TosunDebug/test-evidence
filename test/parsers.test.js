@@ -49,3 +49,14 @@ test('TAP zero plan never means tests passed', () => assert.equal(parseTap('TAP 
 test('TAP TODO is not a successful assertion', () => assert.equal(parseTap('TAP version 13\nnot ok 1 - work # TODO future\n1..1\n').status,'incomplete'));
 test('oversized input and unsupported formats are unknown', () => { assert.equal(parseTap('x'.repeat(2*1024*1024+1)).status,'unknown'); assert.equal(parseReport('{}','json').status,'unknown'); });
 test('overlong XML test identities are explicitly unknown', ()=>{const r=parseJUnit('<testsuite name="'+ 'x'.repeat(4100) +'"><testcase name="works"/></testsuite>');assert.equal(r.status,'unknown');assert.ok(r.errors.includes('identity_limit_exceeded'));});
+test('JUnit duration must be a finite decimal number of seconds', () => {
+  for (const time of ['', ' ', '0x10', '1e309', '1e308']) {
+    const r = parseJUnit('<testsuite><testcase name="x" time="' + time + '"/></testsuite>');
+    assert.equal(r.status, 'unknown', time);
+    assert.ok(r.errors.includes('invalid_duration'));
+  }
+  for (const time of ['0', '0.123', '12.5', '1e-3', ' +1 ']) {
+    const r = parseJUnit('<testsuite><testcase name="x" time="' + time + '"/></testsuite>');
+    assert.equal(r.status, 'passed', time);
+  }
+});
