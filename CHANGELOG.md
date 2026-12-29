@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- Reject Git output that is not valid UTF-8 instead of replacing path bytes and potentially misidentifying a source file as deleted. Valid UTF-8 names, including a leading byte-order character, are preserved.
+
+### Türkçe
+
+- Geçersiz UTF-8 içeren Git çıktısı reddedilir. Yol baytları değiştirilerek kaynak dosyanın yanlışlıkla silinmiş sayılması önlenir. Başında bayt sırası karakteri bulunanlar dahil geçerli UTF-8 adlar korunur.
+
 ## 0.2.0
 
 - Show exact test identities and their statuses for each requirement in Markdown reports.

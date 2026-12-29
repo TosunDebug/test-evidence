@@ -26,6 +26,8 @@ Record a trusted test command, its JUnit or TAP results, and the Git working tre
 
 Requires Node.js 22 or 24 and Git. Use a repository with at least one commit. The first release supports ordinary regular files; source symlinks and submodules need a future explicit binding strategy.
 
+Git output must be valid UTF-8. Invalid filename bytes cause an `UNSUPPORTED_GIT_ENCODING` error instead of producing an incomplete source binding.
+
 Install the [npm package](https://www.npmjs.com/package/@tosundebug/test-evidence). Keep `--no-install` on every `npx` call so a missing local binary cannot resolve an unrelated registry package.
 
 ```sh

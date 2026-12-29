@@ -1,5 +1,7 @@
 # TestEvidence — Türkçe rehber
 
+Git çıktısı geçerli UTF-8 olmalıdır. Geçersiz dosya adı baytlarında eksik kaynak bağı üretilmez, `UNSUPPORTED_GIT_ENCODING` hatası verilir.
+
 Markdown raporu, eksik testlerin görülebilmesi için her gereksinim altında ilgili test kimliğini ve gözlenen durumunu gösterir.
 
 [![CI](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/TosunDebug/test-evidence/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)

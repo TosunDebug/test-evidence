@@ -3,9 +3,15 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { canonical, fail, sha256, inside } from './util.js';
 
+export function decodeGitOutput(bytes) {
+  try { return new TextDecoder('utf-8', { fatal:true, ignoreBOM:true }).decode(bytes); }
+  catch { fail('UNSUPPORTED_GIT_ENCODING', 'Git output is not valid UTF-8; this source cannot be bound reliably.'); }
+}
 function git(repo, args) {
-  try { return execFileSync('git', ['-C', repo, ...args], { encoding:'utf8', timeout:30000, maxBuffer:16*1024*1024, windowsHide:true, stdio:['ignore','pipe','pipe'] }); }
+  let output;
+  try { output = execFileSync('git', ['-C', repo, ...args], { timeout:30000, maxBuffer:16*1024*1024, windowsHide:true, stdio:['ignore','pipe','pipe'] }); }
   catch { fail('GIT_COMMAND_FAILED', 'Git metadata could not be read; use a repository with an initial commit.'); }
+  return decodeGitOutput(output);
 }
 export function repositoryRoot(repo) { return realpathSync(git(path.resolve(repo), ['rev-parse','--show-toplevel']).trim()); }
 export function snapshot(repo, base = 'HEAD') {
