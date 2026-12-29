@@ -74,10 +74,17 @@ test('Markdown keeps untrusted text from becoming table or HTML markup', ()=>{ c
 test('Markdown shows exact requirement tests and their observed statuses', () => {
   const report = markdownReport({status:'not_accepted',origin:'executed',sourceBinding:'x',head:'f'.repeat(40),dirty:false,counts:{passed:1,not_run:1},issues:['UNMET_REQUIREMENTS'],requirements:[{id:'REQ-1',status:'incomplete',tests:[{id:'tap:save',status:'passed'},{id:'tap:reload',status:'not_run'}]}],limitations:[]});
   assert.match(report, /tap:save.*passed/);
-  assert.match(report, /tap:reload.*not_run/);
+  assert.ok(report.includes('tap:reload: not\\_run'));
 });
 test('Markdown requirement test identity cannot create an active link', () => {
   const report = markdownReport({status:'not_accepted',origin:'executed',sourceBinding:'x',head:'f'.repeat(40),dirty:false,counts:{not_run:1},issues:[],requirements:[{id:'REQ-1',status:'incomplete',tests:[{id:'[name](https://example.invalid)',status:'not_run'}]}],limitations:[]});
   assert.ok(!report.includes('[name](https://example.invalid)'));
+});
+test('Markdown preserves distinct test identities without rendering HTML or links', () => {
+  const names = ['tap:x<y', 'tap:x>y', 'tap:x|y', 'tap:x`y', 'tap:x&y', 'tap:&lt;img&gt;', 'tap:_important_', 'tap:[label](https://example.invalid)'];
+  const report = markdownReport({status:'not_accepted',origin:'executed',sourceBinding:'x',head:'f'.repeat(40),dirty:false,counts:{not_run:1},issues:[],requirements:[{id:'REQ',status:'incomplete',tests:names.map(id=>({id,status:'not_run'}))}],limitations:[]});
+  for (const expected of ['tap:x&lt;y', 'tap:x&gt;y', 'tap:x&#124;y', 'tap:x&#96;y', 'tap:x&amp;y', 'tap:&amp;lt;img&amp;gt;', 'tap:\\_important\\_', 'tap:\\[label\\]\\(https://example\\.invalid\\)']) assert.ok(report.includes(expected), expected);
+  assert.ok(!report.includes('<img>'));
+  assert.ok(!report.includes('[label](https://example.invalid)'));
 });
 test('CLI exposes proper failure exit codes', t=>{ const f=fixture(t); const cli=fileURLToPath(new URL('../src/cli.js',import.meta.url)); for(const args of [['unknown'],['run','unit','--config',f.configPath,'--out',f.out()],['verify','--wat']]){ const p=spawnSync(process.execPath,[cli,...args],{cwd:f.repo,encoding:'utf8'});assert.equal(p.status,2);assert.match(p.stderr,/error/); } const help=spawnSync(process.execPath,[cli,'--help'],{encoding:'utf8'});assert.equal(help.status,0);assert.match(help.stdout,/trusted/); });
