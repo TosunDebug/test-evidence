@@ -197,3 +197,7 @@ AI assistance was used to implement and review this project. Independent automat
 [Türkçe kullanım rehberi](https://github.com/TosunDebug/test-evidence/blob/main/docs/TR.md) · [Trust model](https://github.com/TosunDebug/test-evidence/blob/main/docs/TRUST.md) · [Contributing](https://github.com/TosunDebug/test-evidence/blob/main/CONTRIBUTING.md)
 
 The [GitHub Action wrapper](https://github.com/TosunDebug/test-evidence/blob/main/docs/ACTION.md) verifies existing records with read-only permissions. Pin it to a reviewed full source SHA. Marketplace availability and hosted wrapper validation are separate release checks.
+
+## Paid companion
+
+[Evidence Desk](https://tools.webboss.com.tr/tools/evidence-desk) is a separate paid product. Compare JUnit XML before and after a change. See deleted tests, fewer assertions and new skips, and fail the build from the command line. Sales are not open yet. This repository stays free under the MIT license.
