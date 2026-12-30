@@ -132,3 +132,7 @@ node src/cli.js run demo --config examples/evidence.config.json --out ../demo-ev
 Uygulama ve incelemede yapay zekâ desteği kullanılmıştır. Bağımsız ajan incelemesi insan onayı değildir.
 
 GitHub Action sarmalayıcısı mevcut kaydı salt okunur izinlerle doğrular; çalıştırılacak gömülü komutu yürütmez. İncelenmiş tam kaynak SHA ile sabitleyin. Marketplace yayını ve hosted sarmalayıcı testi ayrı yayın kontrolleridir. [Action rehberi](ACTION.md).
+
+## Ücretli tamamlayıcı
+
+[Evidence Desk](https://tools.webboss.com.tr/tr/tools/evidence-desk) bu projeden ayrı, ücretli bir üründür. Değişiklikten önceki ve sonraki JUnit XML’i karşılaştır. Silinen testi, azalan assertion’ı, yeni atlamayı gör; komut satırından derlemeyi durdur. Satış henüz açılmadı. Bu depo ücretsiz ve MIT lisanslı kalır.
